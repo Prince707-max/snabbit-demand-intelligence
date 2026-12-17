@@ -1,0 +1,7 @@
+zone_type,day_part,orders_placed,orders_failed,failed_pct,net_revenue_lost,contribution_lost
+core,a) 07-10 morning,82861,7784,9.4,1505268.0,307065.0
+core,b) 10-17 daytime,123011,7331,6.0,1245666.0,289195.0
+core,c) 17-22 evening,83133,8786,10.6,1727967.0,346592.0
+outer,a) 07-10 morning,18584,4667,25.1,803943.0,184105.0
+outer,b) 10-17 daytime,27928,2783,10.0,449593.0,109784.0
+outer,c) 17-22 evening,18552,2315,12.5,428159.0,91323.0

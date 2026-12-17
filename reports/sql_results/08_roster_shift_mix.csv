@@ -1,0 +1,9 @@
+zone_type,shift_type,pros,share_of_zone_type_pct
+core,Early,113,27.6
+core,Late,94,22.9
+core,Mid,91,22.2
+core,Split,112,27.3
+outer,Early,12,13.0
+outer,Late,23,25.0
+outer,Mid,31,33.7
+outer,Split,26,28.3

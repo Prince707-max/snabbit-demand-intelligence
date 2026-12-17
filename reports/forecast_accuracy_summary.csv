@@ -1,0 +1,10 @@
+scope,model,wape_zone_hour,wape_zone_day,bias_pct
+Diwali weeks,avg4_baseline,0.2665,0.1569,3.0514
+Diwali weeks,lgbm,0.2542,0.1484,-6.4692
+Diwali weeks,naive_lag7,0.3501,0.2159,5.1774
+normal weeks,avg4_baseline,0.2234,0.0762,-2.2819
+normal weeks,lgbm,0.2112,0.0772,2.3742
+normal weeks,naive_lag7,0.2818,0.0988,-2.641
+all 6 weeks,avg4_baseline,0.2378,0.1031,-0.5041
+all 6 weeks,lgbm,0.2256,0.1009,-0.5736
+all 6 weeks,naive_lag7,0.3045,0.1378,-0.0348

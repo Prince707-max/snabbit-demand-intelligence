@@ -1,0 +1,181 @@
+zone_name,zone_type,hour,gap_pros
+Andheri West,core,7,-6.33
+Andheri West,core,8,-1.62
+Andheri West,core,9,-6.48
+Andheri West,core,10,-14.72
+Andheri West,core,11,-14.56
+Andheri West,core,12,-14.13
+Andheri West,core,13,-8.74
+Andheri West,core,14,-6.91
+Andheri West,core,15,-10.21
+Andheri West,core,16,-3.7
+Andheri West,core,17,12.09
+Andheri West,core,18,10.02
+Andheri West,core,19,6.65
+Andheri West,core,20,-1.87
+Andheri West,core,21,-13.9
+Bandra West,core,7,-1.08
+Bandra West,core,8,2.43
+Bandra West,core,9,-1.97
+Bandra West,core,10,-6.85
+Bandra West,core,11,-9.22
+Bandra West,core,12,-8.66
+Bandra West,core,13,-7.3
+Bandra West,core,14,-4.78
+Bandra West,core,15,-7.72
+Bandra West,core,16,-2.06
+Bandra West,core,17,12.76
+Bandra West,core,18,10.67
+Bandra West,core,19,7.45
+Bandra West,core,20,-1.04
+Bandra West,core,21,-8.91
+DLF Phase 3,core,7,-2.58
+DLF Phase 3,core,8,2.26
+DLF Phase 3,core,9,0.16
+DLF Phase 3,core,10,-7.02
+DLF Phase 3,core,11,-7.4
+DLF Phase 3,core,12,-5.28
+DLF Phase 3,core,13,-2.25
+DLF Phase 3,core,14,-3.48
+DLF Phase 3,core,15,-7.95
+DLF Phase 3,core,16,-2.48
+DLF Phase 3,core,17,9.9
+DLF Phase 3,core,18,8.0
+DLF Phase 3,core,19,4.45
+DLF Phase 3,core,20,-5.14
+DLF Phase 3,core,21,-12.97
+Golf Course Road,core,7,-1.85
+Golf Course Road,core,8,2.09
+Golf Course Road,core,9,1.29
+Golf Course Road,core,10,-3.07
+Golf Course Road,core,11,-4.9
+Golf Course Road,core,12,-7.37
+Golf Course Road,core,13,-4.13
+Golf Course Road,core,14,-3.09
+Golf Course Road,core,15,-6.91
+Golf Course Road,core,16,-3.51
+Golf Course Road,core,17,6.94
+Golf Course Road,core,18,10.16
+Golf Course Road,core,19,7.37
+Golf Course Road,core,20,-0.95
+Golf Course Road,core,21,-6.05
+HSR Layout,core,7,-9.08
+HSR Layout,core,8,-4.71
+HSR Layout,core,9,-7.0
+HSR Layout,core,10,-14.1
+HSR Layout,core,11,-14.0
+HSR Layout,core,12,-14.74
+HSR Layout,core,13,-7.01
+HSR Layout,core,14,-2.16
+HSR Layout,core,15,-8.25
+HSR Layout,core,16,-5.23
+HSR Layout,core,17,10.05
+HSR Layout,core,18,9.64
+HSR Layout,core,19,5.66
+HSR Layout,core,20,-5.27
+HSR Layout,core,21,-15.79
+Indiranagar,core,7,-5.7
+Indiranagar,core,8,-2.71
+Indiranagar,core,9,-4.35
+Indiranagar,core,10,-8.4
+Indiranagar,core,11,-9.19
+Indiranagar,core,12,-8.04
+Indiranagar,core,13,-4.42
+Indiranagar,core,14,-1.38
+Indiranagar,core,15,-6.35
+Indiranagar,core,16,-2.93
+Indiranagar,core,17,7.32
+Indiranagar,core,18,5.83
+Indiranagar,core,19,2.23
+Indiranagar,core,20,-5.49
+Indiranagar,core,21,-10.86
+Koramangala,core,7,0.92
+Koramangala,core,8,5.27
+Koramangala,core,9,0.14
+Koramangala,core,10,-6.27
+Koramangala,core,11,-9.87
+Koramangala,core,12,-8.21
+Koramangala,core,13,-5.15
+Koramangala,core,14,-8.79
+Koramangala,core,15,-16.85
+Koramangala,core,16,-10.18
+Koramangala,core,17,5.39
+Koramangala,core,18,2.66
+Koramangala,core,19,-2.3
+Koramangala,core,20,-11.9
+Koramangala,core,21,-22.2
+Powai,core,7,-2.28
+Powai,core,8,4.01
+Powai,core,9,2.13
+Powai,core,10,-7.52
+Powai,core,11,-8.85
+Powai,core,12,-7.55
+Powai,core,13,-1.13
+Powai,core,14,-1.24
+Powai,core,15,-9.73
+Powai,core,16,-5.9
+Powai,core,17,11.14
+Powai,core,18,11.56
+Powai,core,19,7.2
+Powai,core,20,-1.88
+Powai,core,21,-12.02
+Sector 56,core,7,-4.2
+Sector 56,core,8,-0.09
+Sector 56,core,9,0.53
+Sector 56,core,10,-2.69
+Sector 56,core,11,-5.07
+Sector 56,core,12,-4.95
+Sector 56,core,13,1.03
+Sector 56,core,14,-1.62
+Sector 56,core,15,-6.89
+Sector 56,core,16,-2.75
+Sector 56,core,17,4.63
+Sector 56,core,18,6.42
+Sector 56,core,19,4.75
+Sector 56,core,20,-3.73
+Sector 56,core,21,-9.44
+Sohna Road,outer,7,10.55
+Sohna Road,outer,8,23.04
+Sohna Road,outer,9,22.6
+Sohna Road,outer,10,7.16
+Sohna Road,outer,11,3.01
+Sohna Road,outer,12,0.21
+Sohna Road,outer,13,-0.18
+Sohna Road,outer,14,-2.08
+Sohna Road,outer,15,-5.27
+Sohna Road,outer,16,-2.88
+Sohna Road,outer,17,1.92
+Sohna Road,outer,18,2.94
+Sohna Road,outer,19,1.5
+Sohna Road,outer,20,-5.06
+Sohna Road,outer,21,-7.09
+Thane West,outer,7,11.8
+Thane West,outer,8,21.11
+Thane West,outer,9,17.53
+Thane West,outer,10,-3.3
+Thane West,outer,11,-4.88
+Thane West,outer,12,-5.5
+Thane West,outer,13,-3.13
+Thane West,outer,14,-2.79
+Thane West,outer,15,-6.32
+Thane West,outer,16,-0.05
+Thane West,outer,17,9.08
+Thane West,outer,18,8.17
+Thane West,outer,19,4.35
+Thane West,outer,20,-2.17
+Thane West,outer,21,-8.36
+Whitefield,outer,7,15.75
+Whitefield,outer,8,27.82
+Whitefield,outer,9,22.23
+Whitefield,outer,10,1.85
+Whitefield,outer,11,-1.09
+Whitefield,outer,12,-2.63
+Whitefield,outer,13,-3.15
+Whitefield,outer,14,-8.52
+Whitefield,outer,15,-14.35
+Whitefield,outer,16,-7.37
+Whitefield,outer,17,1.89
+Whitefield,outer,18,2.06
+Whitefield,outer,19,-1.77
+Whitefield,outer,20,-7.77
+Whitefield,outer,21,-13.13

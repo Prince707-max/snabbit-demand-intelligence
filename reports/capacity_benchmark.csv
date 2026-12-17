@@ -1,0 +1,7 @@
+zone_type,daypart,orders_per_rostered_pro_hour_at_target,current_orders_per_rostered_pro_hour,current_fill
+core,daytime 10-17,1.003,0.64,0.9468
+core,evening 17-22,0.661,0.641,0.9004
+core,morning 07-10,0.99,0.862,0.9137
+outer,daytime 10-17,0.777,0.605,0.9093
+outer,evening 17-22,0.652,0.591,0.8815
+outer,morning 07-10,0.514,1.123,0.7582

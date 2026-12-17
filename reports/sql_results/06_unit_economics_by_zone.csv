@@ -1,0 +1,13 @@
+city,zone_type,zone_name,completed,net_rev_per_order,payout_per_order,fees_ops_per_order,idle_topup_per_order,cm_per_order,cm_pct,online_pro_hours_per_order
+Gurugram,core,Sector 56,24061,143.1,92.9,7.6,7.7,35.0,24.4,1.38
+Mumbai,core,Powai,29631,139.1,91.6,7.5,6.5,33.5,24.1,1.33
+Gurugram,core,Golf Course Road,24975,140.1,91.2,7.5,9.4,32.1,22.9,1.38
+Mumbai,core,Andheri West,37617,139.3,91.5,7.5,8.8,31.5,22.6,1.36
+Bengaluru,core,Indiranagar,26224,140.5,91.3,7.5,10.7,30.9,22.0,1.42
+Mumbai,core,Bandra West,25625,138.1,90.8,7.5,9.1,30.7,22.2,1.37
+Bengaluru,core,Koramangala,35297,140.7,91.4,7.5,11.7,30.0,21.3,1.43
+Gurugram,core,DLF Phase 3,28568,138.3,90.2,7.5,12.1,28.5,20.6,1.44
+Bengaluru,core,HSR Layout,33106,140.5,91.3,7.5,13.8,27.9,19.9,1.5
+Mumbai,outer,Thane West,19338,137.2,98.7,7.5,7.7,23.3,17.0,1.47
+Gurugram,outer,Sohna Road,16778,137.6,98.1,7.5,9.7,22.3,16.2,1.5
+Bengaluru,outer,Whitefield,19183,138.8,99.1,7.5,13.9,18.3,13.2,1.6
