@@ -1,0 +1,317 @@
+<title>Quick-service demand monitor</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="claude:search" content="Interactive analytics dashboard for a 10-minute home-services marketplace, built on simulated data. Shows weekly orders, fill rate, the 10-minute promise, zone-by-hour failure heatmaps, a demand forecast backtest, next-week staffing gaps and a re-rostering what-if. Filter by city. Looks like an operations or business-intelligence dashboard.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;700&display=swap">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+/* Layout: one calm column. Filter bar and KPI strip first, then one section per question an ops lead would ask. */
+:root{
+  --bg:#f6f7f9; --surface:#ffffff; --ink:#161a22; --muted:#5b6472; --line:#e3e6eb;
+  --blue:#257de0; --orange:#f47230; --aqua:#00b894; --grey:#9aa3b0;
+  --good:#1a8a4a; --warn:#b26a00; --bad:#c23b2e;
+  --font-body:'Inter',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --font-head:'Space Grotesk','Inter',system-ui,sans-serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0e1116; --surface:#14181f; --ink:#e8ebf0; --muted:#9aa3b0; --line:#262c36;
+  --blue:#4f97ea; --orange:#ec7440; --aqua:#1db892; --grey:#6b7482;
+  --good:#4cc380; --warn:#e0a03a; --bad:#ee7b6e; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0e1116; --surface:#14181f; --ink:#e8ebf0; --muted:#9aa3b0; --line:#262c36;
+  --blue:#4f97ea; --orange:#ec7440; --aqua:#1db892; --grey:#6b7482;
+  --good:#4cc380; --warn:#e0a03a; --bad:#ee7b6e; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--font-body);font-size:14px;line-height:1.5;
+  padding-block:20px 48px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1120px;margin:0 auto;display:flex;flex-direction:column;gap:20px}
+h1,h2,h3{font-family:var(--font-head);margin:0;text-wrap:balance}
+h1{font-size:26px;letter-spacing:-.01em}
+h2{font-size:17px}
+h3{font-size:13px;font-weight:600;font-family:var(--font-body);color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+p{margin:0}
+.muted{color:var(--muted)}
+.banner{border:1px solid var(--line);background:var(--surface);border-left:3px solid var(--warn);padding:10px 14px;border-radius:6px;font-size:13px}
+.banner b{color:var(--warn)}
+header{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:flex-end;justify-content:space-between}
+header .sub{max-width:62ch;margin-top:4px}
+.filters{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:var(--surface)}
+.seg button{all:unset;cursor:pointer;padding:7px 12px;font-size:13px;color:var(--muted);border-right:1px solid var(--line)}
+.seg button:last-child{border-right:0}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--bg);font-weight:600}
+.seg button:focus-visible{outline:2px solid var(--blue);outline-offset:-2px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.kpi{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:14px 16px;min-width:0}
+.kpi .v{font-family:var(--font-head);font-size:28px;font-weight:700;font-variant-numeric:tabular-nums;line-height:1.15;margin-top:6px}
+.kpi .d{font-size:12px;margin-top:2px;color:var(--muted)}
+.kpi .d.up{color:var(--good)} .kpi .d.down{color:var(--bad)}
+section{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:18px 18px 16px;display:flex;flex-direction:column;gap:12px;min-width:0}
+section>header{align-items:baseline}
+.take{font-size:13.5px;max-width:78ch}
+.take b{font-weight:600}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:18px}
+.grid2>div{min-width:0;display:flex;flex-direction:column;gap:8px}
+.chart{position:relative;height:260px}
+.chart.tall{height:300px}
+.scroll{overflow-x:auto}
+table{border-collapse:separate;border-spacing:0;font-variant-numeric:tabular-nums;font-size:12.5px;width:100%}
+th,td{padding:6px 8px;text-align:right;white-space:nowrap}
+th:first-child,td:first-child{text-align:left}
+thead th{color:var(--muted);font-weight:500;border-bottom:1px solid var(--line)}
+tbody td{border-bottom:1px solid var(--line)}
+tbody tr:last-child td{border-bottom:0}
+.heat td{padding:0;border:0}
+.heat td.c{height:28px;min-width:34px;text-align:center;font-size:11px;border:2px solid var(--surface);border-radius:4px}
+.heat th{font-size:11px;padding:4px 2px;text-align:center}
+.heat td:first-child,.heat th:first-child{padding-right:10px;text-align:left}
+.heat tr.sep td{border-top:0}
+.tag{display:inline-block;padding:1px 7px;border-radius:99px;font-size:11px;border:1px solid var(--line);color:var(--muted)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12px;color:var(--muted)}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px}
+details summary{cursor:pointer;color:var(--muted);font-size:12.5px}
+footer{font-size:12.5px;color:var(--muted);display:flex;flex-direction:column;gap:6px}
+code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px;background:var(--bg);padding:1px 5px;border-radius:4px}
+.themebtn{all:unset;cursor:pointer;font-size:12px;color:var(--muted);border:1px solid var(--line);border-radius:8px;padding:6px 10px;background:var(--surface)}
+.themebtn:focus-visible{outline:2px solid var(--blue)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+
+<div class="wrap">
+  <div class="banner" role="note"><b>Simulated data.</b> Nothing here is real company data. A generator produces 19 weeks of orders for 12 zones in 3 cities, with assumed patterns. The point is the method, which runs on real tables with the same columns. This is an independent portfolio project.</div>
+
+  <header>
+    <div>
+      <h1>Quick-service demand monitor</h1>
+      <p class="muted sub">Orders, fill rate and the 10-minute promise for an instant home-services marketplace, 3 Aug to 13 Dec 2026, with a demand forecast and a staffing plan.</p>
+    </div>
+    <div class="filters">
+      <div class="seg" id="cityseg" role="group" aria-label="City"></div>
+      <button class="themebtn" id="themebtn" type="button" aria-label="Toggle light and dark theme">Theme</button>
+    </div>
+  </header>
+
+  <div class="kpis" id="kpis"></div>
+
+  <section>
+    <h2>What the numbers say</h2>
+    <div class="take" id="findings"></div>
+  </section>
+
+  <section>
+    <header><h2>Weekly trend</h2><span class="tag" id="diwalitag">Diwali: 8 Nov</span></header>
+    <p class="take muted">Demand dips hard in the Diwali week and the days after, when fewer pros turn up; the 10-minute promise suffers more than plain fill rate.</p>
+    <div class="grid2">
+      <div><h3>Orders placed per week</h3><div class="chart"><canvas id="cOrders" role="img" aria-label="Weekly orders placed"></canvas></div></div>
+      <div><h3>Share of orders served</h3><div class="chart"><canvas id="cFill" role="img" aria-label="Weekly fill rate and promise kept"></canvas></div></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Where the promise breaks</h2>
+    <p class="take" id="heatTake"></p>
+    <div class="scroll"><table class="heat" id="heat"></table></div>
+    <div class="legend"><span>Cell = % of orders not served, normal days (no Diwali window). Darker means worse.</span></div>
+    <details><summary>Fill rate by hour, as a line chart</summary>
+      <div class="chart" style="margin-top:10px"><canvas id="cHour" role="img" aria-label="Fill rate by hour, core and outer zones"></canvas></div>
+    </details>
+  </section>
+
+  <section>
+    <h2>Why: supply is in the wrong hours</h2>
+    <p class="take" id="supplyTake"></p>
+    <div class="grid2">
+      <div><h3>Orders per rostered pro-hour</h3><div class="chart"><canvas id="cLoad" role="img" aria-label="Orders per rostered pro hour by hour"></canvas></div></div>
+      <div><h3>Fill rate against pro utilisation</h3><div class="chart"><canvas id="cUtil" role="img" aria-label="Fill rate by utilisation bucket"></canvas></div></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Demand forecast, tested out of sample</h2>
+    <p class="take" id="fcTake"></p>
+    <div class="chart tall"><canvas id="cFc" role="img" aria-label="Actual and forecast daily orders"></canvas></div>
+    <div class="scroll"><table id="accTbl"></table></div>
+  </section>
+
+  <section>
+    <h2>Next week: pros needed against pros rostered</h2>
+    <p class="take" id="gapTake"></p>
+    <div class="scroll"><table class="heat" id="gap"></table></div>
+    <div class="legend"><span><i style="background:var(--orange)"></i>short of pros</span><span><i style="background:var(--blue)"></i>spare pros</span><span>Average over the 7 coming days. Target is 92% fill.</span></div>
+  </section>
+
+  <section>
+    <h2>What a re-roster buys (simulated experiment)</h2>
+    <p class="take" id="wiTake"></p>
+    <div class="scroll"><table id="wiTbl"></table></div>
+    <p class="muted" style="font-size:12.5px">Outer zones only: Whitefield, Thane West, Sohna Road. Mean of 5 paired reruns, measured from 28 Sep. The city filter does not apply here.</p>
+  </section>
+
+  <section>
+    <h2>Unit economics by zone</h2>
+    <div class="scroll"><table id="ueTbl"></table></div>
+    <p class="muted" style="font-size:12.5px">Contribution = net revenue minus pro payout, payment fee, ops cost and idle-time top-ups. Prices, payouts and costs are assumptions.</p>
+  </section>
+
+  <footer>
+    <p><b>Method.</b> SQL (11 queries) on a SQLite warehouse, LightGBM forecast with rolling-origin backtest, binomial GLM and simulation for root cause. Source, SQL and the generator: <code>snabbit-demand-intelligence/</code>.</p>
+    <p>Fill rate = completed / placed. Promise kept = completed and pro arrived within 10 minutes / placed.</p>
+  </footer>
+</div>
+
+<script>
+(function(){
+const $=s=>document.querySelector(s);
+const fmt=n=>Math.round(n).toLocaleString('en-IN');
+const pct=(n,d=1)=>(100*n).toFixed(d)+'%';
+const css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+let D=null, city='All', charts={};
+const CITIES=['All','Bengaluru','Mumbai','Gurugram'];
+const startDate=new Date(Date.UTC(2026,7,3));
+const wkLabel=w=>{const d=new Date(startDate.getTime()+w*7*864e5);return d.getUTCDate()+' '+d.toLocaleString('en',{month:'short',timeZone:'UTC'})};
+const rowsOf=t=>t.rows.map(r=>Object.fromEntries(t.cols.map((c,i)=>[c,r[i]])));
+
+function sel(){return new Set(D.zones.map((z,i)=>({z,i})).filter(o=>city==='All'||o.z.city===city).map(o=>o.i))}
+
+function buildSeg(){
+  const el=$('#cityseg');el.innerHTML='';
+  CITIES.forEach(c=>{const b=document.createElement('button');b.type='button';b.textContent=c==='All'?'All cities':c;
+    b.setAttribute('aria-pressed',c===city);b.onclick=()=>{city=c;try{sessionStorage.setItem('city',c)}catch(e){};buildSeg();render()};el.appendChild(b)});
+}
+
+function mkChart(id,cfg){
+  if(charts[id])charts[id].destroy();
+  const ink=css('--muted'),grid=css('--line');
+  cfg.options=Object.assign({responsive:true,maintainAspectRatio:false,animation:false,
+    interaction:{mode:'index',intersect:false}},cfg.options||{});
+  const o=cfg.options;o.plugins=Object.assign({legend:{labels:{color:ink,boxWidth:10,boxHeight:10,usePointStyle:true,pointStyle:'rectRounded'}},
+    tooltip:{backgroundColor:css('--ink'),titleColor:css('--bg'),bodyColor:css('--bg'),padding:8}},o.plugins||{});
+  o.scales=o.scales||{};
+  Object.values(o.scales).forEach(s=>{s.ticks=Object.assign({color:ink,maxRotation:0},s.ticks||{});s.grid=Object.assign({color:grid,drawTicks:false},s.grid||{});s.border={display:false};
+    if(s.title)s.title.color=ink});
+  charts[id]=new Chart($('#'+id),cfg);
+}
+
+function heatCell(v,color,max){ // v 0..max -> mix of color into surface
+  const a=Math.max(0,Math.min(1,v/max))*100;
+  return `background:color-mix(in srgb, ${color} ${a.toFixed(0)}%, var(--surface));color:${a>55?'#fff':'var(--ink)'}`;
+}
+
+function render(){
+  const S=sel(), Z=D.zones;
+  const W=rowsOf(D.weekly).filter(r=>S.has(r.z));
+  const weeks=[...new Set(W.map(r=>r.w))].sort((a,b)=>a-b);
+  const byW=w=>W.filter(r=>r.w===w).reduce((a,r)=>{for(const k of ['placed','done','kept','rev','cm_pre','topup','inc'])a[k]=(a[k]||0)+r[k];return a},{});
+  const wk=weeks.map(byW);
+  const tot=wk.reduce((a,r)=>{for(const k in r)a[k]=(a[k]||0)+r[k];return a},{});
+  const last=wk[wk.length-1], prev=wk.slice(-5,-1).reduce((a,r)=>{for(const k in r)a[k]=(a[k]||0)+r[k];return a},{});
+  const cm=r=>(r.cm_pre-r.topup-r.inc)/r.rev;
+  const L4=wk.slice(-4).reduce((a,r)=>{for(const k in r)a[k]=(a[k]||0)+r[k];return a},{});
+  const delta=(a,b,good='up')=>{const d=a-b;const c=d>=0?'up':'down';return `<span class="${c}">${d>=0?'+':''}${(100*d).toFixed(1)} pp</span> vs the 4 weeks before`};
+  const P4=wk.slice(-8,-4).reduce((a,r)=>{for(const k in r)a[k]=(a[k]||0)+r[k];return a},{});
+  $('#kpis').innerHTML=[
+    ['Orders placed',fmt(tot.placed),`${fmt(L4.placed/4)} a week, last 4 weeks`],
+    ['Fill rate',pct(tot.done/tot.placed),delta(L4.done/L4.placed,P4.done/P4.placed)],
+    ['10-minute promise kept',pct(tot.kept/tot.placed),delta(L4.kept/L4.placed,P4.kept/P4.placed)],
+    ['Contribution margin',pct(cm(tot)),delta(cm(L4),cm(P4))]
+  ].map(k=>`<div class="kpi"><h3>${k[0]}</h3><div class="v">${k[1]}</div><div class="d">${k[2]}</div></div>`).join('');
+
+  // findings
+  const K=D.keys;
+  $('#findings').innerHTML=`<p>Outer zones serve <b>${K.morning_fill_outer}%</b> of 7 to 10 AM orders against <b>${K.morning_fill_core}%</b> in core zones, a <b>${K.gap_pp} point</b> gap (95% interval ${K.gap_ci_low} to ${K.gap_ci_high}). Demand has the same shape in both. Only ${K.morning_shift_share_outer.toFixed(0)}% of outer pros work morning-capable shifts (core: ${K.morning_shift_share_core.toFixed(0)}%), so outer zones carry ${K.x_outer_morning} orders per rostered pro-hour at 7 to 10 AM against ${K.x_core_morning}. Supply explains ${K.supply_explains_pct.toFixed(0)}% of the gap in a regression. A failed first order cuts 30-day repeat from ${K.repeat_on_time}% to ${K.repeat_failed}%.</p>`;
+
+  // weekly charts
+  const labels=weeks.map(wkLabel);
+  const band={id:'band',beforeDatasetsDraw(c){const x=c.scales.x;const i0=weeks.indexOf(13),i1=weeks.indexOf(14);if(i0<0||i1<0)return;
+    const w=(x.getPixelForValue(1)-x.getPixelForValue(0))/2;const {ctx,chartArea:a}=c;ctx.save();ctx.fillStyle=css('--grey');ctx.globalAlpha=.14;
+    ctx.fillRect(x.getPixelForValue(i0)-w,a.top,x.getPixelForValue(i1)-x.getPixelForValue(i0)+2*w,a.bottom-a.top);ctx.restore();
+    ctx.save();ctx.fillStyle=css('--muted');ctx.font='11px Inter, sans-serif';ctx.fillText('Diwali',x.getPixelForValue(i0)-w+4,a.top+12);ctx.restore()}};
+  mkChart('cOrders',{type:'bar',data:{labels,datasets:[{label:'Orders placed',data:wk.map(r=>r.placed),backgroundColor:css('--blue'),borderRadius:3,maxBarThickness:22}]},
+    options:{plugins:{legend:{display:false}},scales:{y:{beginAtZero:true,ticks:{callback:v=>v>=1000?v/1000+'k':v}},x:{ticks:{maxTicksLimit:10}}}},plugins:[band]});
+  mkChart('cFill',{type:'line',data:{labels,datasets:[
+    {label:'Fill rate',data:wk.map(r=>100*r.done/r.placed),borderColor:css('--blue'),backgroundColor:css('--blue'),pointRadius:2,borderWidth:2,tension:.25},
+    {label:'Promise kept (10 min)',data:wk.map(r=>100*r.kept/r.placed),borderColor:css('--orange'),backgroundColor:css('--orange'),pointRadius:2,borderWidth:2,tension:.25}]},
+    options:{scales:{y:{min:50,max:100,ticks:{callback:v=>v+'%'}},x:{ticks:{maxTicksLimit:10}}},plugins:{tooltip:{callbacks:{label:c=>`${c.dataset.label}: ${c.parsed.y.toFixed(1)}%`}}}},plugins:[band]});
+
+  // zone x hour data (normal days)
+  const ZH=rowsOf(D.zh);
+  const hours=[...Array(15).keys()].map(i=>i+7);
+  const order=Z.map((z,i)=>({z,i})).filter(o=>S.has(o.i)).sort((a,b)=>(a.z.type===b.z.type?a.i-b.i:(a.z.type==='core'?-1:1)));
+  const cell=(z,h)=>ZH.find(r=>r.z===z&&r.hour===h);
+  let hh='<thead><tr><th></th>'+hours.map(h=>`<th>${h}</th>`).join('')+'</tr></thead><tbody>';
+  let prevType=null;
+  order.forEach(o=>{const sep=prevType&&prevType!==o.z.type;prevType=o.z.type;
+    hh+=`<tr${sep?' class="sep"':''}><td>${o.z.name} <span class="tag">${o.z.type}</span></td>`+hours.map(h=>{const c=cell(o.i,h);const f=c.placed?100*(1-c.done/c.placed):0;
+      return `<td class="c" style="${heatCell(f,css('--blue'),45)}" title="${o.z.name}, ${h}:00, ${f.toFixed(0)}% not served">${f.toFixed(0)}</td>`}).join('')+'</tr>'});
+  $('#heat').innerHTML=hh+'</tbody>';
+  const worst=ZH.filter(r=>S.has(r.z)&&r.placed>200).map(r=>({r,f:1-r.done/r.placed})).sort((a,b)=>b.f-a.f)[0];
+  $('#heatTake').innerHTML=`Worst slot in view: <b>${Z[worst.r.z].name} at ${worst.r.hour}:00</b>, where ${(100*worst.f).toFixed(0)}% of orders go unserved. The 7 to 10 AM block of the outer zones and the 5 to 7 PM peak are the two weak spots.`;
+
+  // hour lines core vs outer
+  const agg=(type,h,key)=>ZH.filter(r=>S.has(r.z)&&Z[r.z].type===type&&r.hour===h).reduce((a,r)=>a+r[key],0);
+  const types=['core','outer'].filter(t=>order.some(o=>o.z.type===t));
+  mkChart('cHour',{type:'line',data:{labels:hours.map(h=>h+':00'),datasets:types.map((t,i)=>({label:t+' zones',data:hours.map(h=>100*agg(t,h,'done')/agg(t,h,'placed')),
+    borderColor:i?css('--orange'):css('--blue'),backgroundColor:i?css('--orange'):css('--blue'),pointRadius:2,borderWidth:2,tension:.25}))},
+    options:{scales:{y:{min:50,max:100,ticks:{callback:v=>v+'%'}}},plugins:{tooltip:{callbacks:{label:c=>`${c.dataset.label}: ${c.parsed.y.toFixed(1)}%`}}}}});
+
+  // load chart
+  mkChart('cLoad',{type:'line',data:{labels:hours.map(h=>h+':00'),datasets:types.map((t,i)=>({label:t+' zones',data:hours.map(h=>agg(t,h,'placed')/agg(t,h,'rostered_ph')),
+    borderColor:i?css('--orange'):css('--blue'),backgroundColor:i?css('--orange'):css('--blue'),pointRadius:2,borderWidth:2,tension:.25}))},
+    options:{scales:{y:{beginAtZero:true,title:{display:true,text:'orders per rostered pro-hour'}}},plugins:{tooltip:{callbacks:{label:c=>`${c.dataset.label}: ${c.parsed.y.toFixed(2)}`}}}}});
+  const uc=D.util_curve;
+  mkChart('cUtil',{type:'line',data:{labels:uc.map(r=>Math.round(r.util_bucket*100)+'%'),datasets:[{label:'Fill rate',data:uc.map(r=>100*r.fill_rate),borderColor:css('--blue'),backgroundColor:css('--blue'),pointRadius:3,borderWidth:2}]},
+    options:{plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>`Fill rate: ${c.parsed.y.toFixed(1)}%`}}},scales:{y:{min:60,max:100,ticks:{callback:v=>v+'%'}},x:{title:{display:true,text:'pro utilisation in the zone-hour'}}}}});
+  const xo=K.x_outer_morning,xc=K.x_core_morning;
+  $('#supplyTake').innerHTML=`At 7 to 10 AM outer zones run <b>${xo}</b> orders per rostered pro-hour; core zones run <b>${xc}</b>. The right chart shows why that hurts: fill rate drops quickly once pros are busy more than about 70% of the hour, because nobody is free within 4 minutes. This chart covers all 12 zones in every city.`;
+
+  // forecast
+  const BT=rowsOf(D.bt).filter(r=>S.has(r.z));
+  const dates=[...new Set(BT.map(r=>r.date))].sort();
+  const sumD=k=>dates.map(d=>BT.filter(r=>r.date===d).reduce((a,r)=>a+r[k],0));
+  mkChart('cFc',{type:'line',data:{labels:dates.map(d=>d.slice(8)+'/'+d.slice(5,7)),datasets:[
+    {label:'Actual',data:sumD('y'),borderColor:css('--ink'),backgroundColor:css('--ink'),borderWidth:2.2,pointRadius:0},
+    {label:'LightGBM',data:sumD('lgbm'),borderColor:css('--blue'),backgroundColor:css('--blue'),borderWidth:1.8,pointRadius:0},
+    {label:'Same day last week',data:sumD('naive'),borderColor:css('--grey'),backgroundColor:css('--grey'),borderWidth:1.4,pointRadius:0,borderDash:[4,3]}]},
+    options:{scales:{y:{beginAtZero:false,ticks:{callback:v=>fmt(v)}},x:{ticks:{maxTicksLimit:12}}}}});
+  const acc=D.accuracy,get=(s,m)=>acc.find(a=>a.scope===s&&a.model===m);
+  const nm={naive_lag7:'Same hour last week',avg4_baseline:'4-week average',lgbm:'LightGBM'};
+  const scopes=['normal weeks','Diwali weeks','all 6 weeks'];
+  $('#accTbl').innerHTML='<thead><tr><th>Forecast error (WAPE, zone x hour)</th>'+scopes.map(s=>`<th>${s}</th>`).join('')+'</tr></thead><tbody>'+
+    Object.keys(nm).map(m=>`<tr><td>${nm[m]}</td>`+scopes.map(s=>`<td>${pct(get(s,m).wape_zone_hour)}</td>`).join('')+'</tr>').join('')+
+    `<tr><td>Best possible at this volume (noise floor)</td><td>${pct(D.noise_floor)}</td><td></td><td></td></tr></tbody>`;
+  const best=get('normal weeks','lgbm').wape_zone_hour,nv=get('normal weeks','naive_lag7').wape_zone_hour;
+  $('#fcTake').innerHTML=`Backtest: 6 weekly forecasts, each made a week ahead using only older data. LightGBM misses by <b>${pct(best)}</b> per zone-hour in normal weeks against <b>${pct(nv)}</b> for "same hour last week". Hourly orders in one zone are small counts, so a floor of about ${pct(D.noise_floor,0)} is pure randomness; at zone-day level the error is far lower. Nobody forecasts Diwali well, and the model is also wrong that week.`;
+
+  // staffing gap
+  const ST=rowsOf(D.staffing);
+  const sc=(z,h)=>ST.find(r=>r.z===z&&r.hour===h);
+  let gg='<thead><tr><th></th>'+hours.map(h=>`<th>${h}</th>`).join('')+'</tr></thead><tbody>';
+  order.forEach(o=>{gg+=`<tr><td>${o.z.name} <span class="tag">${o.z.type}</span></td>`+hours.map(h=>{const c=sc(o.i,h);const g=c.gap;
+    const col=g>0?css('--orange'):css('--blue');return `<td class="c" style="${heatCell(Math.abs(g),col,6)}" title="${o.z.name} ${h}:00: need ${c.required.toFixed(1)}, rostered ${c.current.toFixed(1)}">${g>0?'+':''}${g.toFixed(0)}</td>`}).join('')+'</tr>'});
+  $('#gap').innerHTML=gg+'</tbody>';
+  const mor=ST.filter(r=>S.has(r.z)&&Z[r.z].type==='outer'&&r.hour<=9);
+  const mg=mor.length?mor.reduce((a,r)=>a+r.gap,0)/mor.length:null;
+  $('#gapTake').innerHTML=(mg!==null?`Outer zones are short <b>${mg.toFixed(1)} rostered pros per zone-hour</b> at 7 to 9 AM. `:'')+`The plan converts the demand forecast into pros using each zone type's measured capacity: how many orders one rostered pro-hour absorbs while still filling 92%. Positive cells need more pros than are rostered; negative cells have spare, mostly between 11 AM and 4 PM. Read it as direction and ranking, not an exact headcount: in the outer-zone mornings the 92% target sits well beyond the staffing levels the data has seen, so the size of those gaps is an extrapolation.`;
+
+  // what-if
+  const wi=D.whatif.slice().sort((a,b)=>a.dest.localeCompare(b.dest)||a.conv_share-b.conv_share);
+  $('#wiTbl').innerHTML='<thead><tr><th>Move from Mid shift to</th><th>Share of pros</th><th>07-10 fill</th><th>12-17 fill</th><th>17-22 fill</th><th>Orders / day</th><th>Break-even bonus</th><th>Contribution at Rs 50 bonus</th></tr></thead><tbody>'+
+    wi.map(r=>{const sg=v=>(v>=0?'+':'')+v.toFixed(1)+' pp';const b=(D.keys.wi_dest===r.dest&&D.keys.wi_conv===r.conv_share);
+      return `<tr${b?' style="font-weight:600"':''}><td>${r.dest}${b?' (suggested pilot)':''}</td><td>${Math.round(r.conv_share*100)}%</td><td>${sg(r.d_morning_fill)}</td><td>${sg(r.d_midday_fill)}</td><td>${sg(r.d_evening_fill)}</td><td>${r.d_completed_per_day>=0?'+':''}${r.d_completed_per_day.toFixed(1)}</td><td>${r.breakeven_bonus_rs>0?'Rs '+Math.round(r.breakeven_bonus_rs):'never'}</td><td>${r.d_cm_at_bonus_50>=0?'+':'-'}Rs ${fmt(Math.abs(r.d_cm_at_bonus_50))} / day</td></tr>`}).join('')+'</tbody>';
+  $('#wiTake').innerHTML=`Moving ${Math.round(K.wi_conv*100)}% of outer pros from Mid to ${K.wi_dest} shifts lifts morning fill by <b>${K.wi_d_morning_fill} points</b>, which closes about ${K.wi_closes_pct_of_gap}% of the gap. It costs ${Math.abs(K.wi_d_midday_fill)} points at midday, and it only pays back if the bonus stays under about <b>Rs ${Math.round(K.wi_breakeven_bonus_rs)}</b> per pro-day. Reshuffling alone does not close the gap; it needs more morning-capable supply too.`;
+
+  // unit economics
+  const ue=[...S].map(i=>{const r=W.filter(x=>x.z===i).reduce((a,x)=>{for(const k of ['placed','done','rev','cm_pre','topup','inc'])a[k]=(a[k]||0)+x[k];return a},{});
+    return {z:Z[i],done:r.done,fill:r.done/r.placed,rpo:r.rev/r.done,cmo:(r.cm_pre-r.topup-r.inc)/r.done,tpo:r.topup/r.done,cmp:(r.cm_pre-r.topup-r.inc)/r.rev}}).sort((a,b)=>b.cmo-a.cmo);
+  $('#ueTbl').innerHTML='<thead><tr><th>Zone</th><th>Completed</th><th>Fill rate</th><th>Net revenue / order</th><th>Idle top-up / order</th><th>Contribution / order</th><th>Margin</th></tr></thead><tbody>'+
+    ue.map(r=>`<tr><td>${r.z.name} <span class="tag">${r.z.type}</span></td><td>${fmt(r.done)}</td><td>${pct(r.fill)}</td><td>Rs ${r.rpo.toFixed(0)}</td><td>Rs ${r.tpo.toFixed(1)}</td><td>Rs ${r.cmo.toFixed(1)}</td><td>${pct(r.cmp)}</td></tr>`).join('')+'</tbody>';
+}
+
+function setTheme(){const r=document.documentElement,cur=r.getAttribute('data-theme');
+  const dark=cur?cur==='dark':matchMedia('(prefers-color-scheme: dark)').matches;r.setAttribute('data-theme',dark?'light':'dark');setTimeout(render,0)}
+$('#themebtn').onclick=setTheme;
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>setTimeout(render,0));
+
+try{const c=sessionStorage.getItem('city');if(CITIES.includes(c))city=c}catch(e){}
+fetch('data.json').then(r=>r.json()).then(j=>{D=j;buildSeg();render()}).catch(e=>{document.body.insertAdjacentHTML('afterbegin','<p style="padding:16px">Could not load data.json.</p>')});
+})();
+</script>
